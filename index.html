@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="H Finance - pengurusan kewangan peribadi, KEDAI H dan CCG.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<title>H Finance</title>
+</head>
+<body>
+<header class="top"><div><div class="brand">H <span>FINANCE</span></div><small id="syncState">Data disimpan dalam telefon</small></div><button id="accountBtn" class="avatar" aria-label="Akaun">H</button></header>
+<main>
+<section id="dashboard" class="page active">
+  <div class="eyebrow">RINGKASAN KEWANGAN · SNAPSHOT 24 DIS 2026</div>
+  <div class="balance-card"><div class="muted">Jumlah wang direkodkan</div><div class="big" id="totalMoney">RM396.16</div><div class="balance-foot"><span>Jumlah hutang</span><b id="totalDebt">RM3,357.68</b></div></div>
+  <div class="stats"><article><small>Kutipan CCG belum diterima</small><b id="ccgPending">RM2,015.00</b></article><article><small>Perbezaan wang − hutang</small><b id="netBalance">−RM2,961.52</b></article></div>
+  <div class="section-head"><h2>Akses pantas</h2><button class="link" data-page="transactions">Lihat transaksi</button></div>
+  <div class="quick"><button data-action="income">＋<span>Wang masuk</span></button><button data-action="expense">−<span>Wang keluar</span></button><button data-page="debts">↗<span>Bayar hutang</span></button><button data-page="ccg">▦<span>CCG Naruto</span></button></div>
+  <div class="section-head"><h2>Baki akaun</h2><button class="link" data-page="accounts">Semua</button></div><div id="accountPreview" class="list"></div>
+  <p class="note">Ini rekod kerja berdasarkan penyata 24 Disember 2026, bukan sambungan terus daripada bank. Semak angka sebelum membuat keputusan kewangan.</p>
+</section>
+<section id="accounts" class="page"><div class="eyebrow">WANG DISIMPAN</div><h1>Akaun</h1><div id="accountsList" class="list"></div><button class="primary" id="addAccount">＋ Tambah akaun</button></section>
+<section id="transactions" class="page"><div class="eyebrow">REKOD WANG</div><h1>Transaksi</h1><div class="toolbar"><button class="primary" data-action="income">＋ Wang masuk</button><button class="secondary" data-action="expense">− Wang keluar</button></div><div id="transactionList" class="list"></div></section>
+<section id="debts" class="page"><div class="eyebrow">HUTANG & KOMITMEN</div><h1>Hutang</h1><div class="stats"><article><small>Jumlah baki hutang</small><b id="debtTotal">RM3,357.68</b></article><article><small>Rekod hutang</small><b id="debtCount">10</b></article></div><div id="debtsList" class="list"></div></section>
+<section id="ccg" class="page"><div class="eyebrow">JUALAN & AGIHAN</div><h1>CCG Naruto</h1><div class="balance-card"><div class="muted">Kutipan belum diterima</div><div class="big" id="ccgPending2">RM2,015.00</div><div class="balance-foot"><span>Jumlah hasil jualan</span><b>RM2,285.00</b></div></div><div class="section-head"><h2>Senarai pembeli</h2><button class="link" id="ccgAdd">＋ Pembeli</button></div><div id="ccgList" class="list"></div><div class="section-head"><h2>Sasaran agihan</h2></div><div id="allocationList" class="list"></div><p class="note warning">Perbezaan agihan RM1.50 belum diselaraskan. Penggantian RM29.00 daripada tabung Simpan juga perlu dipantau.</p></section>
+<section id="backup" class="page"><div class="eyebrow">AKAUN & DATA</div><h1>Backup & tetapan</h1><div class="panel"><h3>Google & Cloud</h3><p id="authText">Google Sign-In belum disambungkan. Lengkapkan tetapan Supabase untuk mengaktifkannya.</p><button class="primary" id="googleLogin">Sambung Google</button><button class="secondary hidden" id="googleLogout">Log keluar</button></div><div class="panel"><h3>Backup manual</h3><p>Eksport salinan JSON untuk simpanan tambahan. Import boleh menggantikan data semasa.</p><div class="toolbar"><button class="primary" id="exportBtn">Eksport backup</button><label class="secondary filebtn">Import backup<input type="file" id="importFile" accept="application/json"></label></div></div><div class="panel"><h3>Data asas</h3><p>Tarikh snapshot: 24 Disember 2026. Semua perubahan selepas ini akan direkod sebagai transaksi baharu.</p><button class="danger" id="resetBtn">Pulihkan data asal</button></div><p class="note">Jangan kongsi fail backup kerana ia mengandungi maklumat kewangan peribadi.</p></section>
+</main>
+<nav class="bottom"><button class="selected" data-page="dashboard">⌂<span>Utama</span></button><button data-page="accounts">▤<span>Akaun</span></button><button data-page="transactions">⇄<span>Transaksi</span></button><button data-page="debts">▣<span>Hutang</span></button><button data-page="backup">☷<span>Lain-lain</span></button></nav>
+<dialog id="modal"><form method="dialog" id="entryForm"><div class="modal-head"><h2 id="modalTitle">Tambah rekod</h2><button class="x" value="cancel" aria-label="Tutup">×</button></div><div id="formFields"></div><div class="modal-actions"><button class="secondary" value="cancel">Batal</button><button class="primary" id="saveEntry" value="default">Simpan</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
