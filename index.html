@@ -315,7 +315,6 @@ function allCCGPending(){
   .filter(b=>b.status!=='closed')
   .reduce((s,b)=>s+boxTotals(b).pending,0);
 }
-</script>
 
 function render(){
  const total=sum(data.accounts,'balance');
