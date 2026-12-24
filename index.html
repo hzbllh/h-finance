@@ -261,6 +261,7 @@ function localDateTime(){
  };
 }
 function save(){
+ migrateLegacyCCG();
  localStorage.setItem(KEY,JSON.stringify(data));
  $('saveStatus').textContent='Disimpan dalam telefon';
  render();
@@ -314,6 +315,68 @@ function legacyPending(){
 function allCCGPending(){
  return legacyPending()+data.ccgBoxes
   .reduce((s,b)=>s+boxTotals(b).pending,0);
+}
+
+/* =========================================
+   MIGRASI REKOD CCG LAMA
+   8 pembeli lama -> Naruto T4W9
+   Box slab / mix Amie dikekalkan
+========================================= */
+
+function migrateLegacyCCG(){
+ if(!Array.isArray(data.ccg))data.ccg=[];
+ if(!Array.isArray(data.ccgBoxes))data.ccgBoxes=[];
+
+ if(data.ccg.length===0)return false;
+
+ const oldRecords=data.ccg.slice();
+
+ const buyers=oldRecords.map(c=>{
+  const quantity=Math.max(1,Math.floor(Number(c.boxes)||1));
+  const amount=Math.max(0,Number(c.amount)||0);
+  const status=String(c.status||'');
+  const isFree=status==='Free';
+  const isPaid=status==='Dibayar';
+  const total=isFree?0:amount;
+  const unitPrice=total/quantity;
+
+  return {
+   id:uid(),
+   name:String(c.name||'Pembeli lama'),
+   quantity,
+   originalPrice:unitPrice,
+   unitPrice,
+   total,
+   legacyStatus:status,
+   payments:isPaid&&total>0
+    ?[{
+      id:uid(),
+      amount:total,
+      date:localDateTime().date
+     }]
+    :[]
+  };
+ });
+
+ const totalUnits=buyers.reduce((s,b)=>s+b.quantity,0);
+
+ data.ccgBoxes.push({
+  id:uid(),
+  name:'Naruto T4W9',
+  game:'Naruto',
+  saleType:'Box',
+  unitLabel:'box',
+  totalUnits:totalUnits,
+  capital:0,
+  capitalUnknown:true,
+  status:'open',
+  buyers,
+  createdAt:'2026-12-24',
+  migratedFromLegacy:true
+ });
+
+ data.ccg=[];
+ return true;
 }
 
 function render(){
@@ -384,7 +447,7 @@ function renderCCG(){
      <div><small>Belum diterima</small><b>${money(t.pending)}</b></div>
      <div><small>Untung anggaran</small><b class="${t.profit>=0?'report-positive':'report-negative'}">${money(t.profit)}</b></div>
     </div>
-    <small>Modal: ${money(box.capital)} · ${(box.buyers||[]).length} pembeli</small>
+    <small>Modal: ${box.capitalUnknown?'Belum direkod':money(box.capital)} · ${(box.buyers||[]).length} pembeli</small>
     <div class="box-actions">
      <button type="button" class="secondary" data-box-view="${esc(box.id)}">Urus box</button>
      ${!closed?`<button type="button" class="secondary" data-box-close="${esc(box.id)}">Tutup box</button>`:''}
@@ -392,7 +455,6 @@ function renderCCG(){
    </div>`;
  }).join('')||empty('Belum ada box. Tekan “Buka box baharu” untuk mula.');
 
- // Rekod CCG lama menggunakan reka bentuk kad box yang sama.
  $('ccgLegacyList').innerHTML=(data.ccg||[]).slice().reverse().map(c=>{
   const paid=c.status==='Dibayar'||c.status==='Free';
   const free=c.status==='Free';
@@ -435,6 +497,7 @@ function renderBoxDetail(id){
     </div>
     ${Number(b.originalPrice||0)>Number(b.unitPrice||0)?`<small>Harga asal ${money(b.originalPrice)} · Harga promo ${money(b.unitPrice)}</small>`:''}
     <small>Sudah bayar: ${money(paid)} · Baki: ${money(due)}</small>
+    ${b.legacyStatus?`<small>Status rekod asal: ${esc(b.legacyStatus)}</small>`:''}
     ${(b.payments||[]).length?`<small>Bayaran: ${(b.payments||[]).map(p=>money(p.amount)+' ('+esc(p.date)+')').join(' · ')}</small>`:''}
     ${!closed&&due>0?`<div class="buyer-actions"><button type="button" class="secondary" data-buyer-pay="${esc(box.id)}|${esc(b.id)}">＋ Rekod bayaran</button></div>`:''}
    </div>`;
@@ -449,7 +512,7 @@ function renderBoxDetail(id){
     <div><small>Baki belum bayar</small><b>${money(t.pending)}</b></div>
     <div><small>Untung anggaran</small><b>${money(t.profit)}</b></div>
    </div>
-   <small>Modal box: ${money(box.capital)}</small>
+   <small>Modal box: ${box.capitalUnknown?'Belum direkod':money(box.capital)}</small>
   </div>
   ${!closed?'<button type="button" class="primary" id="detailAddBuyer">＋ Tambah pembeli</button>':''}
   <h3>Senarai pembeli</h3>
@@ -504,7 +567,6 @@ function renderReport(){
    <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} ${esc(t.time||'')} · ${esc(t.accountName)}</small></div>
    <div class="amount ${t.type==='income'?'report-positive':'report-negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</div>
   </div>`).join('')||empty('Tiada transaksi untuk bulan ini.');
-
 }
 
 function openTransaction(type){
@@ -752,9 +814,11 @@ $('importFile').onchange=async e=>{
   if(!Array.isArray(d.ccgBoxes))d.ccgBoxes=[];
 
   if(confirm('Import akan menggantikan semua data semasa. Teruskan?')){
-   data=d;
+   data={...freshData(),...d};
+   if(!Array.isArray(data.ccgBoxes))data.ccgBoxes=[];
+   if(!Array.isArray(data.ccg))data.ccg=[];
    save();
-   alert('Backup berjaya diimport.');
+   alert('Backup berjaya diimport dan rekod CCG lama telah disemak.');
   }
  }catch(err){
   alert('Fail backup tidak sah atau rosak.');
@@ -769,6 +833,10 @@ $('resetBtn').onclick=()=>{
   alert('Semua rekod telah dikosongkan.');
  }
 };
+
+// Jalankan migrasi sekali ketika aplikasi mula dibuka.
+migrateLegacyCCG();
+localStorage.setItem(KEY,JSON.stringify(data));
 
 render();
 renderReport();
