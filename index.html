@@ -18,6 +18,7 @@ main{padding:16px;max-width:650px;margin:auto}
 .page.active{display:block}
 h1{font-size:26px;margin:12px 0 20px}
 h2{font-size:17px;margin:20px 0 12px}
+h3{font-size:16px}
 .card,.panel{background:#1b2a40;border:1px solid #2b3c54;border-radius:15px;padding:17px;margin-bottom:13px}
 .big{font-size:30px;font-weight:bold;margin:12px 0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -43,7 +44,7 @@ nav span{display:block;font-size:10px;margin-top:5px}
 .toolbar button{flex:1}
 .field{display:block;margin:14px 0;color:#c8d2e1;font-size:14px}
 input,select{display:block;width:100%;margin-top:7px;padding:13px;border-radius:9px;border:1px solid #40516b;background:#101827;color:white;font-size:16px}
-dialog{width:calc(100% - 30px);max-width:450px;background:#1b2a40;color:white;border:1px solid #40516b;border-radius:16px;padding:20px}
+dialog{width:calc(100% - 30px);max-width:450px;background:#1b2a40;color:white;border:1px solid #40516b;border-radius:16px;padding:20px;max-height:88vh;overflow:auto}
 dialog::backdrop{background:#000b}
 .modalhead{display:flex;justify-content:space-between;align-items:center}
 .modal-actions{display:flex;gap:9px;margin-top:20px}
@@ -55,6 +56,20 @@ dialog::backdrop{background:#000b}
 .report-number{font-size:23px;font-weight:bold;margin-top:8px}
 .report-positive{color:#80dfc1}
 .report-negative{color:#ff9a9a}
+.box-card{background:#1b2a40;border:1px solid #30435d;border-radius:14px;padding:15px;margin:12px 0}
+.box-card h3{margin:0 0 6px}
+.box-status{font-size:11px;padding:5px 8px;border-radius:8px;background:#30435d;color:#dce6f4}
+.box-status.closed{background:#285344;color:#a8f0d5}
+.box-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.box-actions button{flex:1}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.mini-stats div{background:#101827;border-radius:9px;padding:10px}
+.mini-stats b{display:block;margin-top:5px;font-size:15px}
+.buyer{background:#26384f;border-radius:11px;padding:12px;margin:9px 0}
+.buyer-head{display:flex;justify-content:space-between;gap:8px}
+.buyer-actions{display:flex;gap:7px;margin-top:8px}
+.buyer-actions button{flex:1}
+hr{border:0;border-top:1px solid #40516b;margin:14px 0}
 </style>
 </head>
 <body>
@@ -68,7 +83,6 @@ dialog::backdrop{background:#000b}
 </header>
 
 <main>
-
 <section class="page active" id="dashboard">
  <small>RINGKASAN KEWANGAN</small>
  <div class="card">
@@ -117,19 +131,10 @@ dialog::backdrop{background:#000b}
    <input type="month" id="reportMonth">
   </label>
   <div class="stats">
-   <div class="card">
-    <small>Wang masuk</small>
-    <div class="report-number report-positive" id="reportIncome">RM0.00</div>
-   </div>
-   <div class="card">
-    <small>Wang keluar</small>
-    <div class="report-number report-negative" id="reportExpense">RM0.00</div>
-   </div>
+   <div class="card"><small>Wang masuk</small><div class="report-number report-positive" id="reportIncome">RM0.00</div></div>
+   <div class="card"><small>Wang keluar</small><div class="report-number report-negative" id="reportExpense">RM0.00</div></div>
   </div>
-  <div class="row">
-   <b>Baki bersih bulan ini</b>
-   <b id="reportNet">RM0.00</b>
-  </div>
+  <div class="row"><b>Baki bersih bulan ini</b><b id="reportNet">RM0.00</b></div>
  </div>
  <h2>Perbelanjaan mengikut kategori</h2>
  <div id="reportCategories"></div>
@@ -140,10 +145,7 @@ dialog::backdrop{background:#000b}
 <section class="page" id="debts">
  <small>HUTANG & KOMITMEN</small>
  <h1>Hutang</h1>
- <div class="card">
-  <small>Jumlah baki hutang</small>
-  <div class="big" id="debtTotal">RM0.00</div>
- </div>
+ <div class="card"><small>Jumlah baki hutang</small><div class="big" id="debtTotal">RM0.00</div></div>
  <button class="primary" id="addDebt">＋ Tambah hutang</button>
  <div id="debtsList"></div>
 </section>
@@ -154,9 +156,13 @@ dialog::backdrop{background:#000b}
  <div class="card">
   <small>Kutipan belum diterima</small>
   <div class="big" id="ccgPending2">RM0.00</div>
+  <div class="note">Jumlah baki daripada semua box aktif dan rekod CCG lama.</div>
  </div>
- <button class="primary" id="ccgAdd">＋ Tambah pembeli</button>
- <div id="ccgList"></div>
+ <button class="primary" id="ccgAddBox">＋ Buka box baharu</button>
+ <h2>Pengurusan box</h2>
+ <div id="ccgBoxesList"></div>
+ <h2>Rekod CCG lama</h2>
+ <div id="ccgLegacyList"></div>
  <h2>Agihan</h2>
  <button class="secondary" id="addAllocation">＋ Tambah sasaran</button>
  <div id="allocationList"></div>
@@ -170,9 +176,7 @@ dialog::backdrop{background:#000b}
   <p class="note">Eksport fail untuk menyimpan salinan data kewangan.</p>
   <div class="toolbar">
    <button class="primary" id="exportBtn">Eksport backup</button>
-   <label class="filebtn">Import backup
-    <input type="file" id="importFile" accept=".json,application/json">
-   </label>
+   <label class="filebtn">Import backup<input type="file" id="importFile" accept=".json,application/json"></label>
   </div>
  </div>
  <div class="panel">
@@ -182,7 +186,6 @@ dialog::backdrop{background:#000b}
  </div>
  <p class="note">Jangan kongsi fail backup kerana ia mengandungi maklumat kewangan peribadi.</p>
 </section>
-
 </main>
 
 <nav>
@@ -209,13 +212,11 @@ dialog::backdrop{background:#000b}
 </dialog>
 
 <script>
-
 'use strict';
 
 const KEY='hfinance_single_v1';
-
 const freshData=()=>({
- accounts:[],debts:[],ccg:[],allocations:[],transactions:[]
+ accounts:[],debts:[],ccg:[],ccgBoxes:[],allocations:[],transactions:[]
 });
 
 function loadData(){
@@ -227,19 +228,15 @@ function loadData(){
 }
 
 let data=loadData();
+if(!Array.isArray(data.ccgBoxes))data.ccgBoxes=[];
 const $=id=>document.getElementById(id);
 
 const incomeCategories=[
- 'Jualan KEDAI H',
- 'Kutipan CCG',
- 'Bayaran hutang diterima',
- 'Pendapatan lain'
+ 'Jualan KEDAI H','Kutipan CCG','Bayaran hutang diterima','Pendapatan lain'
 ];
-
 const expenseCategories=[
- 'Belanja peribadi','Modal KEDAI H','Modal CCG',
- 'Bayaran hutang','Komitmen bulanan','Makanan & minuman',
- 'Pengangkutan','Kecemasan','Lain-lain'
+ 'Belanja peribadi','Modal KEDAI H','Modal CCG','Bayaran hutang',
+ 'Komitmen bulanan','Makanan & minuman','Pengangkutan','Kecemasan','Lain-lain'
 ];
 
 function money(n){
@@ -247,68 +244,47 @@ function money(n){
   minimumFractionDigits:2,maximumFractionDigits:2
  });
 }
-
 function uid(){
  return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
 }
-
 function esc(s){
  return String(s??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
 }
-
 function localDateTime(){
- const d=new Date();
- const pad=n=>String(n).padStart(2,'0');
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');
  return {
   date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
   time:`${pad(d.getHours())}:${pad(d.getMinutes())}`
  };
 }
-
 function save(){
  localStorage.setItem(KEY,JSON.stringify(data));
  $('saveStatus').textContent='Disimpan dalam telefon';
  render();
 }
-
 function sum(arr,key){
  return arr.reduce((s,x)=>s+Number(x[key]||0),0);
 }
-
 function empty(msg='Tiada rekod.'){
  return '<div class="empty">'+esc(msg)+'</div>';
 }
-
 function page(id){
- document.querySelectorAll('.page').forEach(p=>{
-  p.classList.toggle('active',p.id===id);
- });
- document.querySelectorAll('nav button').forEach(b=>{
-  b.classList.toggle('selected',b.dataset.page===id);
- });
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.page===id));
  if(id==='reports')renderReport();
 }
-
 function field(label,name,type='text',value='',extra=''){
- return `<label class="field">${label}
- <input name="${name}" type="${type}" value="${esc(value)}" ${extra} required>
- </label>`;
+ return `<label class="field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra} required></label>`;
 }
-
 function selectField(label,name,options){
- return `<label class="field">${label}
- <select name="${name}" required>
- ${options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}
- </select></label>`;
+ return `<label class="field">${label}<select name="${name}" required>${options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select></label>`;
 }
-
 function openModal(title,html,callback){
  $('modalTitle').textContent=title;
  $('formFields').innerHTML=html;
  $('modal').showModal();
-
  $('entryForm').onsubmit=e=>{
   e.preventDefault();
   const fd=new FormData(e.target);
@@ -318,17 +294,33 @@ function openModal(title,html,callback){
   }
  };
 }
+function closeModal(){$('modal').close();}
 
-function closeModal(){
- $('modal').close();
+function boxTotals(box){
+ const buyers=box.buyers||[];
+ const sales=buyers.reduce((s,b)=>s+Number(b.total||0),0);
+ const received=buyers.reduce((s,b)=>s+(b.payments||[]).reduce((a,p)=>a+Number(p.amount||0),0),0);
+ return {
+  sales,received,pending:Math.max(0,sales-received),
+  profit:sales-Number(box.capital||0)
+ };
 }
+function legacyPending(){
+ return (data.ccg||[])
+  .filter(c=>c.status!=='Dibayar'&&c.status!=='Free')
+  .reduce((s,c)=>s+Number(c.amount||0),0);
+}
+function allCCGPending(){
+ return legacyPending()+data.ccgBoxes
+  .filter(b=>b.status!=='closed')
+  .reduce((s,b)=>s+boxTotals(b).pending,0);
+}
+</script>
 
 function render(){
  const total=sum(data.accounts,'balance');
  const debt=sum(data.debts,'balance');
- const pending=data.ccg
-  .filter(c=>c.status!=='Dibayar'&&c.status!=='Free')
-  .reduce((s,c)=>s+Number(c.amount||0),0);
+ const pending=allCCGPending();
 
  $('totalMoney').textContent=money(total);
  $('totalDebt').textContent=money(debt);
@@ -342,8 +334,8 @@ function render(){
    <div><b>${esc(a.name)}</b><small>${esc(a.group)}</small></div>
    <div class="amount">${money(a.balance)}</div>
   </div>`).join('');
-
  $('accountsList').innerHTML=accountHTML||empty();
+
  $('accountPreview').innerHTML=data.accounts.slice(0,4).map(a=>`
   <div class="item">
    <div><b>${esc(a.name)}</b><small>${esc(a.group)}</small></div>
@@ -357,14 +349,7 @@ function render(){
    <br><button class="link" data-pay="${esc(d.id)}">Bayar</button></div>
   </div>`).join('')||empty();
 
- $('ccgList').innerHTML=data.ccg.map(c=>`
-  <div class="item">
-   <div><b>${esc(c.name)} · ${c.boxes} box</b><small>${esc(c.status)}</small></div>
-   <div class="amount">${money(c.amount)}
-   ${c.status!=='Dibayar'&&c.status!=='Free'
-    ?`<br><button class="link" data-collect="${esc(c.id)}">Terima</button>`:''}
-   </div>
-  </div>`).join('')||empty();
+ renderCCG();
 
  $('allocationList').innerHTML=data.allocations.map(a=>`
   <div class="item">
@@ -384,22 +369,97 @@ function render(){
  if($('reportMonth').value)renderReport();
 }
 
+function renderCCG(){
+ $('ccgBoxesList').innerHTML=data.ccgBoxes.slice().reverse().map(box=>{
+  const t=boxTotals(box);
+  const closed=box.status==='closed';
+  return `
+   <div class="box-card">
+    <div class="row">
+     <div><h3>${esc(box.name)}</h3><small>${esc(box.game||'')} · ${esc(box.saleType||'')} (${esc(box.unitLabel||'unit')})</small></div>
+     <span class="box-status ${closed?'closed':''}">${closed?'Selesai':'Aktif'}</span>
+    </div>
+    <div class="mini-stats">
+     <div><small>Jumlah jualan</small><b>${money(t.sales)}</b></div>
+     <div><small>Sudah diterima</small><b>${money(t.received)}</b></div>
+     <div><small>Belum diterima</small><b>${money(t.pending)}</b></div>
+     <div><small>Untung anggaran</small><b class="${t.profit>=0?'report-positive':'report-negative'}">${money(t.profit)}</b></div>
+    </div>
+    <small>Modal: ${money(box.capital)} · ${box.buyers.length} pembeli</small>
+    <div class="box-actions">
+     <button class="secondary" data-box-view="${esc(box.id)}">Urus box</button>
+     ${!closed?`<button class="secondary" data-box-close="${esc(box.id)}">Tutup box</button>`:''}
+    </div>
+   </div>`;
+ }).join('')||empty('Belum ada box. Tekan “Buka box baharu” untuk mula.');
+
+ $('ccgLegacyList').innerHTML=(data.ccg||[]).map(c=>`
+  <div class="item">
+   <div><b>${esc(c.name)} · ${esc(c.boxes)} box</b><small>${esc(c.status)}</small></div>
+   <div class="amount">${money(c.amount)}
+   ${c.status!=='Dibayar'&&c.status!=='Free'?`<br><button class="link" data-collect="${esc(c.id)}">Terima</button>`:''}
+   </div>
+  </div>`).join('')||empty('Tiada rekod CCG lama.');
+}
+
+function renderBoxDetail(id){
+ const box=data.ccgBoxes.find(b=>b.id===id);
+ if(!box)return;
+ const t=boxTotals(box);
+ const closed=box.status==='closed';
+
+ const buyerHTML=(box.buyers||[]).map(b=>{
+  const paid=(b.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+  const due=Math.max(0,Number(b.total||0)-paid);
+  return `
+   <div class="buyer">
+    <div class="buyer-head">
+     <div><b>${esc(b.name)}</b><small>${esc(b.quantity)} ${esc(box.unitLabel||'unit')} × ${money(b.unitPrice)} / unit</small></div>
+     <b>${money(b.total)}</b>
+    </div>
+    ${Number(b.originalPrice||0)>Number(b.unitPrice||0)?`<small>Harga asal ${money(b.originalPrice)} · Harga promo ${money(b.unitPrice)}</small>`:''}
+    <small>Sudah bayar: ${money(paid)} · Baki: ${money(due)}</small>
+    ${(b.payments||[]).length?`<small>Bayaran: ${(b.payments||[]).map(p=>money(p.amount)+' ('+esc(p.date)+')').join(' · ')}</small>`:''}
+    ${!closed&&due>0?`<div class="buyer-actions"><button class="secondary" data-buyer-pay="${esc(box.id)}|${esc(b.id)}">＋ Rekod bayaran</button></div>`:''}
+   </div>`;
+ }).join('');
+
+ openModal('Urus box: '+box.name,`
+  <div class="card">
+   <small>${esc(box.game||'')} · ${esc(box.saleType)} (${esc(box.unitLabel||'unit')})</small>
+   <div class="mini-stats">
+    <div><small>Jualan</small><b>${money(t.sales)}</b></div>
+    <div><small>Kutipan</small><b>${money(t.received)}</b></div>
+    <div><small>Baki belum bayar</small><b>${money(t.pending)}</b></div>
+    <div><small>Untung anggaran</small><b>${money(t.profit)}</b></div>
+   </div>
+   <small>Modal box: ${money(box.capital)}</small>
+  </div>
+  ${!closed?'<button type="button" class="primary" id="detailAddBuyer">＋ Tambah pembeli</button>':''}
+  <h3>Senarai pembeli</h3>
+  ${buyerHTML||empty('Belum ada pembeli untuk box ini.')}
+ `,()=>true);
+
+ const add=$('detailAddBuyer');
+ if(add)add.onclick=()=>{
+  closeModal();
+  addCCGBuyer(box.id);
+ };
+ document.querySelectorAll('[data-buyer-pay]').forEach(btn=>{
+  btn.onclick=()=>{
+   const [boxId,buyerId]=btn.dataset.buyerPay.split('|');
+   closeModal();
+   addCCGPayment(boxId,buyerId);
+  };
+ });
+}
+
 function renderReport(){
  const month=$('reportMonth').value;
  if(!month)return;
-
- const transactions=data.transactions.filter(t=>
-  String(t.date||'').slice(0,7)===month
- );
-
- const income=transactions
-  .filter(t=>t.type==='income')
-  .reduce((s,t)=>s+Number(t.amount||0),0);
-
- const expense=transactions
-  .filter(t=>t.type==='expense')
-  .reduce((s,t)=>s+Number(t.amount||0),0);
-
+ const transactions=data.transactions.filter(t=>String(t.date||'').slice(0,7)===month);
+ const income=transactions.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount||0),0);
+ const expense=transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount||0),0);
  const net=income-expense;
 
  $('reportIncome').textContent=money(income);
@@ -412,7 +472,6 @@ function renderReport(){
   const name=t.category||'Lain-lain';
   categories[name]=(categories[name]||0)+Number(t.amount||0);
  });
-
  const sorted=Object.entries(categories).sort((a,b)=>b[1]-a[1]);
 
  $('reportCategories').innerHTML=sorted.map(([name,amount])=>`
@@ -425,101 +484,163 @@ function renderReport(){
 
  $('reportTransactions').innerHTML=transactions.slice().reverse().map(t=>`
   <div class="item">
-   <div>
-    <b>${esc(t.note||'Transaksi')}</b>
-    <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} ${esc(t.time||'')} · ${esc(t.accountName)}</small>
-   </div>
-   <div class="amount ${t.type==='income'?'report-positive':'report-negative'}">
-    ${t.type==='income'?'+':'−'}${money(t.amount)}
-   </div>
+   <div><b>${esc(t.note||'Transaksi')}</b>
+   <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} ${esc(t.time||'')} · ${esc(t.accountName)}</small></div>
+   <div class="amount ${t.type==='income'?'report-positive':'report-negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</div>
   </div>`).join('')||empty('Tiada transaksi untuk bulan ini.');
 }
 
 function openTransaction(type){
  if(!data.accounts.length){
   alert('Tambah akaun dahulu sebelum merekod transaksi.');
-  page('accounts');
-  return;
+  page('accounts');return;
  }
-
  const categories=type==='income'?incomeCategories:expenseCategories;
-
  openModal(type==='income'?'Wang masuk':'Wang keluar',
   field('Jumlah (RM)','amount','number','','min="0.01" step="0.01"')+
   selectField('Kategori','category',categories.map(x=>({value:x,label:x})))+
   field('Catatan','note')+
-  selectField('Akaun','account',data.accounts.map(a=>({
-   value:a.id,label:a.name
-  }))),
+  selectField('Akaun','account',data.accounts.map(a=>({value:a.id,label:a.name}))),
   fd=>{
    const amount=Number(fd.get('amount'));
    const a=data.accounts.find(x=>x.id===fd.get('account'));
    if(!a||!Number.isFinite(amount)||amount<=0)return false;
-
-   if(type==='expense'&&amount>a.balance){
-    alert('Baki akaun tidak mencukupi.');
-    return false;
-   }
-
+   if(type==='expense'&&amount>a.balance){alert('Baki akaun tidak mencukupi.');return false;}
    a.balance+=type==='income'?amount:-amount;
    const stamp=localDateTime();
-
    data.transactions.push({
-    id:uid(),type,amount,
-    category:fd.get('category'),
-    note:fd.get('note'),
-    accountName:a.name,
-    date:stamp.date,
-    time:stamp.time
+    id:uid(),type,amount,category:fd.get('category'),note:fd.get('note'),
+    accountName:a.name,date:stamp.date,time:stamp.time
    });
    save();
-  }
- );
+  });
 }
 
 function payDebt(id){
  const d=data.debts.find(x=>x.id===id);
  if(!d)return;
-
- if(!data.accounts.length){
-  alert('Tambah akaun dahulu.');
-  page('accounts');
-  return;
- }
-
+ if(!data.accounts.length){alert('Tambah akaun dahulu.');page('accounts');return;}
  openModal('Bayar hutang · '+d.name,
   field('Jumlah bayaran (RM)','amount','number','','min="0.01" step="0.01"')+
-  selectField('Bayar daripada','account',data.accounts.map(a=>({
-   value:a.id,label:a.name
-  }))),
+  selectField('Bayar daripada','account',data.accounts.map(a=>({value:a.id,label:a.name}))),
   fd=>{
    const n=Number(fd.get('amount'));
    const a=data.accounts.find(x=>x.id===fd.get('account'));
    if(!a||!Number.isFinite(n)||n<=0||n>d.balance||n>a.balance){
-    alert('Semak jumlah bayaran, baki hutang dan baki akaun.');
-    return false;
+    alert('Semak jumlah bayaran, baki hutang dan baki akaun.');return false;
    }
-   d.balance-=n;
-   a.balance-=n;
+   d.balance-=n;a.balance-=n;
    const stamp=localDateTime();
    data.transactions.push({
-    id:uid(),type:'expense',amount:n,
-    category:'Bayaran hutang',
-    note:'Bayaran hutang: '+d.name,
-    accountName:a.name,
-    date:stamp.date,
-    time:stamp.time
+    id:uid(),type:'expense',amount:n,category:'Bayaran hutang',
+    note:'Bayaran hutang: '+d.name,accountName:a.name,date:stamp.date,time:stamp.time
    });
    save();
-  }
- );
+  });
 }
 
 function collectCCG(id){
  const c=data.ccg.find(x=>x.id===id);
  if(!c)return;
  if(confirm('Tandakan kutipan '+c.name+' sebanyak '+money(c.amount)+' sebagai diterima?')){
-  c.status='Dibayar';
+  c.status='Dibayar';save();
+ }
+}
+
+function addCCGBox(){
+ openModal('Buka box baharu',
+  field('Nama box / siri','name')+
+  field('Game','game')+
+  selectField('Jenis jualan','saleType',[
+   {value:'Box',label:'Box'},
+   {value:'Slot',label:'Slot'},
+   {value:'Pack',label:'Pack'},
+   {value:'Lain-lain',label:'Lain-lain'}
+  ])+
+  field('Nama unit (contoh: slot, pack)','unitLabel','text','slot')+
+  field('Jumlah unit dalam box','totalUnits','number','1','min="1" step="1"')+
+  field('Modal keseluruhan box (RM)','capital','number','0','min="0" step="0.01"'),
+  fd=>{
+   const units=Number(fd.get('totalUnits'));
+   const capital=Number(fd.get('capital'));
+   const name=String(fd.get('name')||'').trim();
+   const unitLabel=String(fd.get('unitLabel')||'').trim();
+   if(!name||!unitLabel||!Number.isInteger(units)||units<1||!Number.isFinite(capital)||capital<0){
+    alert('Sila semak nama, unit, jumlah unit dan modal.');return false;
+   }
+   data.ccgBoxes.push({
+    id:uid(),name,game:fd.get('game'),saleType:fd.get('saleType'),
+    unitLabel,totalUnits:units,capital,status:'open',buyers:[],
+    createdAt:localDateTime().date
+   });
+   save();
+  });
+}
+
+function addCCGBuyer(boxId){
+ const box=data.ccgBoxes.find(b=>b.id===boxId);
+ if(!box||box.status==='closed')return;
+ openModal('Tambah pembeli · '+box.name,
+  field('Nama pembeli','name')+
+  field('Kuantiti ('+box.unitLabel+')','quantity','number','1','min="1" step="1"')+
+  field('Harga asal seunit (RM)','originalPrice','number','0','min="0" step="0.01"')+
+  field('Harga jual seunit (RM)','unitPrice','number','0','min="0" step="0.01"')+
+  field('Bayaran pertama (RM)','firstPayment','number','0','min="0" step="0.01"'),
+  fd=>{
+   const name=String(fd.get('name')||'').trim();
+   const quantity=Number(fd.get('quantity'));
+   const originalPrice=Number(fd.get('originalPrice'));
+   const unitPrice=Number(fd.get('unitPrice'));
+   const firstPayment=Number(fd.get('firstPayment'));
+   const total=quantity*unitPrice;
+   if(!name||!Number.isInteger(quantity)||quantity<1||
+    ![originalPrice,unitPrice,firstPayment,total].every(Number.isFinite)||
+    originalPrice<0||unitPrice<0||firstPayment<0||firstPayment>total){
+    alert('Semak nama, kuantiti, harga dan bayaran pertama.');return false;
+   }
+   const buyer={
+    id:uid(),name,quantity,originalPrice,unitPrice,total,payments:[]
+   };
+   if(firstPayment>0)buyer.payments.push({
+    id:uid(),amount:firstPayment,date:localDateTime().date
+   });
+   box.buyers.push(buyer);
+   save();
+  });
+}
+
+function addCCGPayment(boxId,buyerId){
+ const box=data.ccgBoxes.find(b=>b.id===boxId);
+ const buyer=box?.buyers.find(b=>b.id===buyerId);
+ if(!box||!buyer||box.status==='closed')return;
+ const paid=(buyer.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+ const due=Math.max(0,buyer.total-paid);
+ openModal('Rekod bayaran · '+buyer.name,
+  `<div class="card"><small>Baki belum bayar</small><div class="big">${money(due)}</div></div>`+
+  field('Jumlah diterima (RM)','amount','number','','min="0.01" step="0.01"'),
+  fd=>{
+   const amount=Number(fd.get('amount'));
+   if(!Number.isFinite(amount)||amount<=0||amount>due){
+    alert('Jumlah bayaran tidak boleh melebihi baki pembeli.');return false;
+   }
+   buyer.payments=buyer.payments||[];
+   buyer.payments.push({id:uid(),amount,date:localDateTime().date});
+   save();
+  });
+}
+
+function closeCCGBox(id){
+ const box=data.ccgBoxes.find(b=>b.id===id);
+ if(!box||box.status==='closed')return;
+ const t=boxTotals(box);
+ const unpaid=t.pending;
+ const message='Tutup box '+box.name+'?\\n\\nJualan: '+money(t.sales)+
+  '\\nKutipan: '+money(t.received)+'\\nBelum diterima: '+money(unpaid)+
+  '\\nUntung anggaran: '+money(t.profit)+
+  '\\n\\nBox akan disimpan dalam sejarah. Pembeli tidak boleh ditambah selepas ditutup.';
+ if(confirm(message)){
+  box.status='closed';
+  box.closedAt=localDateTime().date;
   save();
  }
 }
@@ -550,22 +671,7 @@ $('addDebt').onclick=()=>openModal('Tambah hutang',
   save();
  });
 
-$('ccgAdd').onclick=()=>openModal('Tambah pembeli CCG',
- field('Nama pembeli','name')+
- field('Bilangan box','boxes','number','1','min="1" step="1"')+
- field('Jumlah (RM)','amount','number','0','min="0" step="0.01"')+
- selectField('Status','status',[
-  'Belum bayar','Dibayar','Beg kuning','Free'
- ].map(x=>({value:x,label:x}))),
- fd=>{
-  const boxes=Number(fd.get('boxes'));
-  const amount=Number(fd.get('amount'));
-  if(!Number.isInteger(boxes)||boxes<1||!Number.isFinite(amount)||amount<0)return false;
-  data.ccg.push({
-   id:uid(),name:fd.get('name'),boxes,amount,status:fd.get('status')
-  });
-  save();
- });
+$('ccgAddBox').onclick=addCCGBox;
 
 $('addAllocation').onclick=()=>openModal('Tambah sasaran agihan',
  field('Nama sasaran','name')+
@@ -593,6 +699,12 @@ document.addEventListener('click',e=>{
 
  const collect=e.target.closest('[data-collect]');
  if(collect){collectCCG(collect.dataset.collect);return;}
+
+ const view=e.target.closest('[data-box-view]');
+ if(view){renderBoxDetail(view.dataset.boxView);return;}
+
+ const close=e.target.closest('[data-box-close]');
+ if(close){closeCCGBox(close.dataset.boxClose);return;}
 });
 
 $('reportMonth').value=localDateTime().date.slice(0,7);
@@ -619,6 +731,8 @@ $('importFile').onchange=async e=>{
   if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.debts)||
    !Array.isArray(d.ccg)||!Array.isArray(d.transactions)||
    !Array.isArray(d.allocations))throw Error('Format tidak sah');
+
+  if(!Array.isArray(d.ccgBoxes))d.ccgBoxes=[];
 
   if(confirm('Import akan menggantikan semua data semasa. Teruskan?')){
    data=d;
