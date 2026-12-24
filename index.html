@@ -36,9 +36,9 @@ button:active{opacity:.7}
 .quick button{background:#263b55;color:white;padding:17px}
 .quick span{display:block;margin-top:5px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#172338;border-top:1px solid #30435d;display:flex;justify-content:space-around;padding:9px 2px;z-index:10}
-nav button{background:transparent;color:#9ba9bd;padding:8px 5px;flex:1}
+nav button{background:transparent;color:#9ba9bd;padding:8px 3px;flex:1}
 nav button.selected{color:#80dfc1}
-nav span{display:block;font-size:11px;margin-top:5px}
+nav span{display:block;font-size:10px;margin-top:5px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .toolbar button{flex:1}
 .field{display:block;margin:14px 0;color:#c8d2e1;font-size:14px}
@@ -52,6 +52,9 @@ dialog::backdrop{background:#000b}
 .note{font-size:12px;color:#9ba9bd;line-height:1.6}
 .filebtn{background:#30435d;color:white;text-align:center;display:block}
 .filebtn input{display:none}
+.report-number{font-size:23px;font-weight:bold;margin-top:8px}
+.report-positive{color:#80dfc1}
+.report-negative{color:#ff9a9a}
 </style>
 </head>
 <body>
@@ -71,20 +74,11 @@ dialog::backdrop{background:#000b}
  <div class="card">
   <small>Jumlah wang direkodkan</small>
   <div class="big" id="totalMoney">RM0.00</div>
-  <div class="row">
-   <small>Jumlah hutang</small>
-   <b id="totalDebt">RM0.00</b>
-  </div>
+  <div class="row"><small>Jumlah hutang</small><b id="totalDebt">RM0.00</b></div>
  </div>
  <div class="stats">
-  <div class="card">
-   <small>Kutipan CCG belum diterima</small>
-   <b id="ccgPending">RM0.00</b>
-  </div>
-  <div class="card">
-   <small>Wang − hutang</small>
-   <b id="netBalance">RM0.00</b>
-  </div>
+  <div class="card"><small>Kutipan CCG belum diterima</small><b id="ccgPending">RM0.00</b></div>
+  <div class="card"><small>Wang − hutang</small><b id="netBalance">RM0.00</b></div>
  </div>
  <h2>Akses pantas</h2>
  <div class="quick">
@@ -113,6 +107,34 @@ dialog::backdrop{background:#000b}
   <button class="secondary" data-action="expense">− Wang keluar</button>
  </div>
  <div id="transactionList"></div>
+</section>
+
+<section class="page" id="reports">
+ <small>ANALISIS KEWANGAN</small>
+ <h1>Laporan bulanan</h1>
+ <div class="card">
+  <label class="field">Pilih bulan
+   <input type="month" id="reportMonth">
+  </label>
+  <div class="stats">
+   <div class="card">
+    <small>Wang masuk</small>
+    <div class="report-number report-positive" id="reportIncome">RM0.00</div>
+   </div>
+   <div class="card">
+    <small>Wang keluar</small>
+    <div class="report-number report-negative" id="reportExpense">RM0.00</div>
+   </div>
+  </div>
+  <div class="row">
+   <b>Baki bersih bulan ini</b>
+   <b id="reportNet">RM0.00</b>
+  </div>
+ </div>
+ <h2>Perbelanjaan mengikut kategori</h2>
+ <div id="reportCategories"></div>
+ <h2>Senarai transaksi bulan ini</h2>
+ <div id="reportTransactions"></div>
 </section>
 
 <section class="page" id="debts">
@@ -167,6 +189,7 @@ dialog::backdrop{background:#000b}
  <button class="selected" data-page="dashboard">⌂<span>Utama</span></button>
  <button data-page="accounts">▤<span>Akaun</span></button>
  <button data-page="transactions">⇄<span>Transaksi</span></button>
+ <button data-page="reports">▥<span>Laporan</span></button>
  <button data-page="debts">▣<span>Hutang</span></button>
  <button data-page="backup">☷<span>Lain-lain</span></button>
 </nav>
@@ -186,6 +209,7 @@ dialog::backdrop{background:#000b}
 </dialog>
 
 <script>
+
 'use strict';
 
 const KEY='hfinance_single_v1';
@@ -213,15 +237,9 @@ const incomeCategories=[
 ];
 
 const expenseCategories=[
- 'Belanja peribadi',
- 'Modal KEDAI H',
- 'Modal CCG',
- 'Bayaran hutang',
- 'Komitmen bulanan',
- 'Makanan & minuman',
- 'Pengangkutan',
- 'Kecemasan',
- 'Lain-lain'
+ 'Belanja peribadi','Modal KEDAI H','Modal CCG',
+ 'Bayaran hutang','Komitmen bulanan','Makanan & minuman',
+ 'Pengangkutan','Kecemasan','Lain-lain'
 ];
 
 function money(n){
@@ -238,6 +256,15 @@ function esc(s){
  return String(s??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
+}
+
+function localDateTime(){
+ const d=new Date();
+ const pad=n=>String(n).padStart(2,'0');
+ return {
+  date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
+  time:`${pad(d.getHours())}:${pad(d.getMinutes())}`
+ };
 }
 
 function save(){
@@ -261,6 +288,7 @@ function page(id){
  document.querySelectorAll('nav button').forEach(b=>{
   b.classList.toggle('selected',b.dataset.page===id);
  });
+ if(id==='reports')renderReport();
 }
 
 function field(label,name,type='text',value='',extra=''){
@@ -348,10 +376,63 @@ function render(){
   <div class="item">
    <div>
     <b>${esc(t.note||'Transaksi')}</b>
-    <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} · ${esc(t.accountName)}</small>
+    <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} ${esc(t.time||'')} · ${esc(t.accountName)}</small>
    </div>
    <div class="amount">${t.type==='income'?'+':'−'}${money(t.amount)}</div>
   </div>`).join('')||empty('Belum ada transaksi.');
+
+ if($('reportMonth').value)renderReport();
+}
+
+function renderReport(){
+ const month=$('reportMonth').value;
+ if(!month)return;
+
+ const transactions=data.transactions.filter(t=>
+  String(t.date||'').slice(0,7)===month
+ );
+
+ const income=transactions
+  .filter(t=>t.type==='income')
+  .reduce((s,t)=>s+Number(t.amount||0),0);
+
+ const expense=transactions
+  .filter(t=>t.type==='expense')
+  .reduce((s,t)=>s+Number(t.amount||0),0);
+
+ const net=income-expense;
+
+ $('reportIncome').textContent=money(income);
+ $('reportExpense').textContent=money(expense);
+ $('reportNet').textContent=(net<0?'−':'')+money(Math.abs(net));
+ $('reportNet').className=net<0?'report-negative':'report-positive';
+
+ const categories={};
+ transactions.filter(t=>t.type==='expense').forEach(t=>{
+  const name=t.category||'Lain-lain';
+  categories[name]=(categories[name]||0)+Number(t.amount||0);
+ });
+
+ const sorted=Object.entries(categories).sort((a,b)=>b[1]-a[1]);
+
+ $('reportCategories').innerHTML=sorted.map(([name,amount])=>`
+  <div class="item">
+   <b>${esc(name)}</b>
+   <div class="amount">${money(amount)}
+   <small>${expense>0?(amount/expense*100).toFixed(1):0}% daripada perbelanjaan</small>
+   </div>
+  </div>`).join('')||empty('Tiada perbelanjaan bulan ini.');
+
+ $('reportTransactions').innerHTML=transactions.slice().reverse().map(t=>`
+  <div class="item">
+   <div>
+    <b>${esc(t.note||'Transaksi')}</b>
+    <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} ${esc(t.time||'')} · ${esc(t.accountName)}</small>
+   </div>
+   <div class="amount ${t.type==='income'?'report-positive':'report-negative'}">
+    ${t.type==='income'?'+':'−'}${money(t.amount)}
+   </div>
+  </div>`).join('')||empty('Tiada transaksi untuk bulan ini.');
 }
 
 function openTransaction(type){
@@ -381,15 +462,15 @@ function openTransaction(type){
    }
 
    a.balance+=type==='income'?amount:-amount;
+   const stamp=localDateTime();
 
    data.transactions.push({
-    id:uid(),
-    type,
-    amount,
+    id:uid(),type,amount,
     category:fd.get('category'),
     note:fd.get('note'),
     accountName:a.name,
-    date:new Date().toISOString().slice(0,10)
+    date:stamp.date,
+    time:stamp.time
    });
    save();
   }
@@ -420,14 +501,14 @@ function payDebt(id){
    }
    d.balance-=n;
    a.balance-=n;
+   const stamp=localDateTime();
    data.transactions.push({
-    id:uid(),
-    type:'expense',
-    amount:n,
+    id:uid(),type:'expense',amount:n,
     category:'Bayaran hutang',
     note:'Bayaran hutang: '+d.name,
     accountName:a.name,
-    date:new Date().toISOString().slice(0,10)
+    date:stamp.date,
+    time:stamp.time
    });
    save();
   }
@@ -514,6 +595,9 @@ document.addEventListener('click',e=>{
  if(collect){collectCCG(collect.dataset.collect);return;}
 });
 
+$('reportMonth').value=localDateTime().date.slice(0,7);
+$('reportMonth').addEventListener('change',renderReport);
+
 $('closeModal').onclick=closeModal;
 $('cancelModal').onclick=closeModal;
 
@@ -522,7 +606,7 @@ $('exportBtn').onclick=()=>{
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');
  a.href=url;
- a.download='H-Finance-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ a.download='H-Finance-backup-'+localDateTime().date+'.json';
  a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
@@ -556,6 +640,7 @@ $('resetBtn').onclick=()=>{
 };
 
 render();
+renderReport();
 </script>
 </body>
 </html>
