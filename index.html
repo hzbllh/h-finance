@@ -58,7 +58,7 @@ dialog::backdrop{background:#000b}
 .report-negative{color:#ff9a9a}
 .box-card{background:#1b2a40;border:1px solid #30435d;border-radius:14px;padding:15px;margin:12px 0}
 .box-card h3{margin:0 0 6px}
-.box-status{font-size:11px;padding:5px 8px;border-radius:8px;background:#30435d;color:#dce6f4}
+.box-status{font-size:11px;padding:5px 8px;border-radius:8px;background:#30435d;color:#dce6f4;white-space:nowrap}
 .box-status.closed{background:#285344;color:#a8f0d5}
 .box-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .box-actions button{flex:1}
@@ -156,12 +156,12 @@ hr{border:0;border-top:1px solid #40516b;margin:14px 0}
  <div class="card">
   <small>Kutipan belum diterima</small>
   <div class="big" id="ccgPending2">RM0.00</div>
-  <div class="note">Jumlah baki daripada semua box aktif dan rekod CCG lama.</div>
+  <div class="note">Jumlah baki daripada semua box dan rekod CCG terdahulu.</div>
  </div>
  <button class="primary" id="ccgAddBox">＋ Buka box baharu</button>
  <h2>Pengurusan box</h2>
  <div id="ccgBoxesList"></div>
- <h2>Rekod CCG lama</h2>
+ <h2>Rekod terdahulu</h2>
  <div id="ccgLegacyList"></div>
  <h2>Agihan</h2>
  <button class="secondary" id="addAllocation">＋ Tambah sasaran</button>
@@ -229,6 +229,7 @@ function loadData(){
 
 let data=loadData();
 if(!Array.isArray(data.ccgBoxes))data.ccgBoxes=[];
+if(!Array.isArray(data.ccg))data.ccg=[];
 const $=id=>document.getElementById(id);
 
 const incomeCategories=[
@@ -312,7 +313,6 @@ function legacyPending(){
 }
 function allCCGPending(){
  return legacyPending()+data.ccgBoxes
-  .filter(b=>b.status!=='closed')
   .reduce((s,b)=>s+boxTotals(b).pending,0);
 }
 
@@ -345,7 +345,7 @@ function render(){
   <div class="item">
    <div><b>${esc(d.name)}</b><small>${esc(d.kind)}</small></div>
    <div class="amount">${money(d.balance)}
-   <br><button class="link" data-pay="${esc(d.id)}">Bayar</button></div>
+   <br><button type="button" class="link" data-pay="${esc(d.id)}">Bayar</button></div>
   </div>`).join('')||empty();
 
  renderCCG();
@@ -384,21 +384,38 @@ function renderCCG(){
      <div><small>Belum diterima</small><b>${money(t.pending)}</b></div>
      <div><small>Untung anggaran</small><b class="${t.profit>=0?'report-positive':'report-negative'}">${money(t.profit)}</b></div>
     </div>
-    <small>Modal: ${money(box.capital)} · ${box.buyers.length} pembeli</small>
+    <small>Modal: ${money(box.capital)} · ${(box.buyers||[]).length} pembeli</small>
     <div class="box-actions">
-     <button class="secondary" data-box-view="${esc(box.id)}">Urus box</button>
-     ${!closed?`<button class="secondary" data-box-close="${esc(box.id)}">Tutup box</button>`:''}
+     <button type="button" class="secondary" data-box-view="${esc(box.id)}">Urus box</button>
+     ${!closed?`<button type="button" class="secondary" data-box-close="${esc(box.id)}">Tutup box</button>`:''}
     </div>
    </div>`;
  }).join('')||empty('Belum ada box. Tekan “Buka box baharu” untuk mula.');
 
- $('ccgLegacyList').innerHTML=(data.ccg||[]).map(c=>`
-  <div class="item">
-   <div><b>${esc(c.name)} · ${esc(c.boxes)} box</b><small>${esc(c.status)}</small></div>
-   <div class="amount">${money(c.amount)}
-   ${c.status!=='Dibayar'&&c.status!=='Free'?`<br><button class="link" data-collect="${esc(c.id)}">Terima</button>`:''}
-   </div>
-  </div>`).join('')||empty('Tiada rekod CCG lama.');
+ // Rekod CCG lama menggunakan reka bentuk kad box yang sama.
+ $('ccgLegacyList').innerHTML=(data.ccg||[]).slice().reverse().map(c=>{
+  const paid=c.status==='Dibayar'||c.status==='Free';
+  const free=c.status==='Free';
+  return `
+   <div class="box-card">
+    <div class="row">
+     <div>
+      <h3>${esc(c.name||'Rekod CCG')}</h3>
+      <small>Rekod terdahulu · ${esc(c.boxes||0)} box</small>
+     </div>
+     <span class="box-status ${paid?'closed':''}">${free?'Free':paid?'Selesai':'Belum selesai'}</span>
+    </div>
+    <div class="mini-stats">
+     <div><small>Jumlah rekod</small><b>${esc(c.boxes||0)} box</b></div>
+     <div><small>Jumlah kutipan</small><b>${money(c.amount)}</b></div>
+    </div>
+    <small>Status asal: ${esc(c.status||'Belum selesai')}</small>
+    ${!paid?`
+     <div class="box-actions">
+      <button type="button" class="primary" data-collect="${esc(c.id)}">＋ Terima kutipan</button>
+     </div>`:''}
+   </div>`;
+ }).join('')||empty('Tiada rekod CCG terdahulu.');
 }
 
 function renderBoxDetail(id){
@@ -419,7 +436,7 @@ function renderBoxDetail(id){
     ${Number(b.originalPrice||0)>Number(b.unitPrice||0)?`<small>Harga asal ${money(b.originalPrice)} · Harga promo ${money(b.unitPrice)}</small>`:''}
     <small>Sudah bayar: ${money(paid)} · Baki: ${money(due)}</small>
     ${(b.payments||[]).length?`<small>Bayaran: ${(b.payments||[]).map(p=>money(p.amount)+' ('+esc(p.date)+')').join(' · ')}</small>`:''}
-    ${!closed&&due>0?`<div class="buyer-actions"><button class="secondary" data-buyer-pay="${esc(box.id)}|${esc(b.id)}">＋ Rekod bayaran</button></div>`:''}
+    ${!closed&&due>0?`<div class="buyer-actions"><button type="button" class="secondary" data-buyer-pay="${esc(box.id)}|${esc(b.id)}">＋ Rekod bayaran</button></div>`:''}
    </div>`;
  }).join('');
 
@@ -487,6 +504,7 @@ function renderReport(){
    <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} ${esc(t.time||'')} · ${esc(t.accountName)}</small></div>
    <div class="amount ${t.type==='income'?'report-positive':'report-negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</div>
   </div>`).join('')||empty('Tiada transaksi untuk bulan ini.');
+
 }
 
 function openTransaction(type){
@@ -633,10 +651,10 @@ function closeCCGBox(id){
  if(!box||box.status==='closed')return;
  const t=boxTotals(box);
  const unpaid=t.pending;
- const message='Tutup box '+box.name+'?\\n\\nJualan: '+money(t.sales)+
-  '\\nKutipan: '+money(t.received)+'\\nBelum diterima: '+money(unpaid)+
-  '\\nUntung anggaran: '+money(t.profit)+
-  '\\n\\nBox akan disimpan dalam sejarah. Pembeli tidak boleh ditambah selepas ditutup.';
+ const message='Tutup box '+box.name+'?\n\nJualan: '+money(t.sales)+
+  '\nKutipan: '+money(t.received)+'\nBelum diterima: '+money(unpaid)+
+  '\nUntung anggaran: '+money(t.profit)+
+  '\n\nBox akan disimpan dalam sejarah. Pembeli tidak boleh ditambah selepas ditutup.';
  if(confirm(message)){
   box.status='closed';
   box.closedAt=localDateTime().date;
