@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -156,16 +155,13 @@ hr{border:0;border-top:1px solid #40516b;margin:14px 0}
  <div class="card">
   <small>Kutipan belum diterima</small>
   <div class="big" id="ccgPending2">RM0.00</div>
-  <div class="note">Jumlah baki daripada semua box dan rekod CCG terdahulu.</div>
+  <div class="note">Jumlah baki daripada semua game dan rekod CCG terdahulu.</div>
  </div>
- <button class="primary" id="ccgAddBox">＋ Buka box baharu</button>
- <h2>Pengurusan box</h2>
+ <button class="primary" id="ccgAddBox">＋ Buka game baharu</button>
+ <h2>Pengurusan game</h2>
  <div id="ccgBoxesList"></div>
  <h2>Rekod terdahulu</h2>
  <div id="ccgLegacyList"></div>
- <h2>Agihan</h2>
- <button class="secondary" id="addAllocation">＋ Tambah sasaran</button>
- <div id="allocationList"></div>
 </section>
 
 <section class="page" id="backup">
@@ -320,7 +316,7 @@ function allCCGPending(){
 /* =========================================
    MIGRASI REKOD CCG LAMA
    8 pembeli lama -> Naruto T4W9
-   Box slab / mix Amie dikekalkan
+   Game slab / mix Amie dikekalkan
 ========================================= */
 
 function migrateLegacyCCG(){
@@ -377,9 +373,7 @@ function migrateLegacyCCG(){
 
  data.ccg=[];
  return true;
-}
-
-function render(){
+}function render(){
  const total=sum(data.accounts,'balance');
  const debt=sum(data.debts,'balance');
  const pending=allCCGPending();
@@ -413,12 +407,6 @@ function render(){
 
  renderCCG();
 
- $('allocationList').innerHTML=data.allocations.map(a=>`
-  <div class="item">
-   <div><b>${esc(a.name)}</b><small>Sasaran ${money(a.target)}</small></div>
-   <div class="amount">${money(a.current)}</div>
-  </div>`).join('')||empty();
-
  $('transactionList').innerHTML=data.transactions.slice().reverse().map(t=>`
   <div class="item">
    <div>
@@ -449,11 +437,11 @@ function renderCCG(){
     </div>
     <small>Modal: ${box.capitalUnknown?'Belum direkod':money(box.capital)} · ${(box.buyers||[]).length} pembeli</small>
     <div class="box-actions">
-     <button type="button" class="secondary" data-box-view="${esc(box.id)}">Urus box</button>
-     ${!closed?`<button type="button" class="secondary" data-box-close="${esc(box.id)}">Tutup box</button>`:''}
+     <button type="button" class="secondary" data-box-view="${esc(box.id)}">Urus game</button>
+     ${!closed?`<button type="button" class="secondary" data-box-close="${esc(box.id)}">Tutup game</button>`:''}
     </div>
    </div>`;
- }).join('')||empty('Belum ada box. Tekan “Buka box baharu” untuk mula.');
+ }).join('')||empty('Belum ada game. Tekan “Buka game baharu” untuk mula.');
 
  $('ccgLegacyList').innerHTML=(data.ccg||[]).slice().reverse().map(c=>{
   const paid=c.status==='Dibayar'||c.status==='Free';
@@ -503,7 +491,7 @@ function renderBoxDetail(id){
    </div>`;
  }).join('');
 
- openModal('Urus box: '+box.name,`
+ openModal('Urus game: '+box.name,`
   <div class="card">
    <small>${esc(box.game||'')} · ${esc(box.saleType)} (${esc(box.unitLabel||'unit')})</small>
    <div class="mini-stats">
@@ -512,11 +500,11 @@ function renderBoxDetail(id){
     <div><small>Baki belum bayar</small><b>${money(t.pending)}</b></div>
     <div><small>Untung anggaran</small><b>${money(t.profit)}</b></div>
    </div>
-   <small>Modal box: ${box.capitalUnknown?'Belum direkod':money(box.capital)}</small>
+   <small>Modal game: ${box.capitalUnknown?'Belum direkod':money(box.capital)}</small>
   </div>
   ${!closed?'<button type="button" class="primary" id="detailAddBuyer">＋ Tambah pembeli</button>':''}
   <h3>Senarai pembeli</h3>
-  ${buyerHTML||empty('Belum ada pembeli untuk box ini.')}
+  ${buyerHTML||empty('Belum ada pembeli untuk game ini.')}
  `,()=>true);
 
  const add=$('detailAddBuyer');
@@ -624,11 +612,9 @@ function collectCCG(id){
  if(confirm('Tandakan kutipan '+c.name+' sebanyak '+money(c.amount)+' sebagai diterima?')){
   c.status='Dibayar';save();
  }
-}
-
-function addCCGBox(){
- openModal('Buka box baharu',
-  field('Nama box / siri','name')+
+}function addCCGBox(){
+ openModal('Buka game baharu',
+  field('Nama game / siri','name')+
   field('Game','game')+
   selectField('Jenis jualan','saleType',[
    {value:'Box',label:'Box'},
@@ -637,8 +623,8 @@ function addCCGBox(){
    {value:'Lain-lain',label:'Lain-lain'}
   ])+
   field('Nama unit (contoh: slot, pack)','unitLabel','text','slot')+
-  field('Jumlah unit dalam box','totalUnits','number','1','min="1" step="1"')+
-  field('Modal keseluruhan box (RM)','capital','number','0','min="0" step="0.01"'),
+  field('Jumlah unit dalam game','totalUnits','number','1','min="1" step="1"')+
+  field('Modal keseluruhan game (RM)','capital','number','0','min="0" step="0.01"'),
   fd=>{
    const units=Number(fd.get('totalUnits'));
    const capital=Number(fd.get('capital'));
@@ -713,10 +699,10 @@ function closeCCGBox(id){
  if(!box||box.status==='closed')return;
  const t=boxTotals(box);
  const unpaid=t.pending;
- const message='Tutup box '+box.name+'?\n\nJualan: '+money(t.sales)+
+ const message='Tutup game '+box.name+'?\n\nJualan: '+money(t.sales)+
   '\nKutipan: '+money(t.received)+'\nBelum diterima: '+money(unpaid)+
   '\nUntung anggaran: '+money(t.profit)+
-  '\n\nBox akan disimpan dalam sejarah. Pembeli tidak boleh ditambah selepas ditutup.';
+  '\n\nGame akan disimpan dalam sejarah. Pembeli tidak boleh ditambah selepas ditutup.';
  if(confirm(message)){
   box.status='closed';
   box.closedAt=localDateTime().date;
@@ -751,20 +737,6 @@ $('addDebt').onclick=()=>openModal('Tambah hutang',
  });
 
 $('ccgAddBox').onclick=addCCGBox;
-
-$('addAllocation').onclick=()=>openModal('Tambah sasaran agihan',
- field('Nama sasaran','name')+
- field('Jumlah sasaran (RM)','target','number','0','min="0" step="0.01"')+
- field('Jumlah terkumpul (RM)','current','number','0','min="0" step="0.01"'),
- fd=>{
-  const target=Number(fd.get('target'));
-  const current=Number(fd.get('current'));
-  if(!Number.isFinite(target)||!Number.isFinite(current)||target<0||current<0)return false;
-  data.allocations.push({
-   id:uid(),name:fd.get('name'),target,current
-  });
-  save();
- });
 
 document.addEventListener('click',e=>{
  const p=e.target.closest('[data-page]');
