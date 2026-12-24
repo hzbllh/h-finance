@@ -1,30 +1,582 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ms">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><meta name="description" content="H Finance - pengurusan kewangan peribadi, KEDAI H dan CCG.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
 <title>H Finance</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:#f3f5fa;
+ font-family:Arial,sans-serif;padding-bottom:85px
+}
+header{
+ padding:18px;background:#172338;display:flex;
+ justify-content:space-between;align-items:center;
+ position:sticky;top:0;z-index:5
+}
+.brand{font-size:21px;font-weight:bold;letter-spacing:2px}
+.brand span{color:#80dfc1}
+small,.muted{color:#9ba9bd}
+main{padding:16px;max-width:650px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:26px;margin:12px 0 20px}
+h2{font-size:17px;margin:20px 0 12px}
+.card,.panel{
+ background:#1b2a40;border:1px solid #2b3c54;
+ border-radius:15px;padding:17px;margin-bottom:13px
+}
+.big{font-size:30px;font-weight:bold;margin:12px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats .card b{display:block;font-size:18px;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item{
+ background:#1b2a40;padding:14px;border-radius:12px;
+ margin-bottom:9px;display:flex;justify-content:space-between;
+ align-items:center;gap:10px
+}
+.item small{display:block;margin-top:5px}
+.amount{text-align:right;font-weight:bold}
+button,.filebtn{
+ border:0;border-radius:10px;padding:12px 14px;
+ font-weight:bold;font-size:14px;cursor:pointer
+}
+button:active{opacity:.7}
+.primary{background:#80dfc1;color:#10251f}
+.secondary{background:#30435d;color:white}
+.danger{background:#633843;color:white}
+.link{background:transparent;color:#80dfc1;padding:5px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.quick button{background:#263b55;color:white;padding:17px}
+.quick span{display:block;margin-top:5px}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#172338;border-top:1px solid #30435d;
+ display:flex;justify-content:space-around;padding:9px 2px;
+ z-index:10
+}
+nav button{background:transparent;color:#9ba9bd;padding:8px 5px;flex:1}
+nav button.selected{color:#80dfc1}
+nav span{display:block;font-size:11px;margin-top:5px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar button{flex:1}
+.field{display:block;margin:14px 0;color:#c8d2e1;font-size:14px}
+input,select{
+ display:block;width:100%;margin-top:7px;padding:13px;
+ border-radius:9px;border:1px solid #40516b;
+ background:#101827;color:white;font-size:16px
+}
+dialog{
+ width:calc(100% - 30px);max-width:450px;
+ background:#1b2a40;color:white;border:1px solid #40516b;
+ border-radius:16px;padding:20px
+}
+dialog::backdrop{background:#000b}
+.modalhead{display:flex;justify-content:space-between;align-items:center}
+.modal-actions{display:flex;gap:9px;margin-top:20px}
+.modal-actions button{flex:1}
+.empty{text-align:center;color:#9ba9bd;padding:20px}
+.note{font-size:12px;color:#9ba9bd;line-height:1.6}
+.filebtn{background:#30435d;color:white;text-align:center;display:block}
+.filebtn input{display:none}
+</style>
 </head>
+
 <body>
-<header class="top"><div><div class="brand">H <span>FINANCE</span></div><small id="syncState">Data disimpan dalam telefon</small></div><button id="accountBtn" class="avatar" aria-label="Akaun">H</button></header>
+
+<header>
+ <div>
+  <div class="brand">H <span>FINANCE</span></div>
+  <small id="saveStatus">Data disimpan dalam telefon</small>
+ </div>
+ <b>H</b>
+</header>
+
 <main>
-<section id="dashboard" class="page active">
-  <div class="eyebrow">RINGKASAN KEWANGAN · SNAPSHOT 24 DIS 2026</div>
-  <div class="balance-card"><div class="muted">Jumlah wang direkodkan</div><div class="big" id="totalMoney">RM396.16</div><div class="balance-foot"><span>Jumlah hutang</span><b id="totalDebt">RM3,357.68</b></div></div>
-  <div class="stats"><article><small>Kutipan CCG belum diterima</small><b id="ccgPending">RM2,015.00</b></article><article><small>Perbezaan wang − hutang</small><b id="netBalance">−RM2,961.52</b></article></div>
-  <div class="section-head"><h2>Akses pantas</h2><button class="link" data-page="transactions">Lihat transaksi</button></div>
-  <div class="quick"><button data-action="income">＋<span>Wang masuk</span></button><button data-action="expense">−<span>Wang keluar</span></button><button data-page="debts">↗<span>Bayar hutang</span></button><button data-page="ccg">▦<span>CCG Naruto</span></button></div>
-  <div class="section-head"><h2>Baki akaun</h2><button class="link" data-page="accounts">Semua</button></div><div id="accountPreview" class="list"></div>
-  <p class="note">Ini rekod kerja berdasarkan penyata 24 Disember 2026, bukan sambungan terus daripada bank. Semak angka sebelum membuat keputusan kewangan.</p>
+
+<section class="page active" id="dashboard">
+ <small>RINGKASAN KEWANGAN</small>
+ <div class="card">
+  <small>Jumlah wang direkodkan</small>
+  <div class="big" id="totalMoney">RM0.00</div>
+  <div class="row">
+   <small>Jumlah hutang</small>
+   <b id="totalDebt">RM0.00</b>
+  </div>
+ </div>
+
+ <div class="stats">
+  <div class="card">
+   <small>Kutipan CCG belum diterima</small>
+   <b id="ccgPending">RM0.00</b>
+  </div>
+  <div class="card">
+   <small>Wang − hutang</small>
+   <b id="netBalance">RM0.00</b>
+  </div>
+ </div>
+
+ <h2>Akses pantas</h2>
+ <div class="quick">
+  <button data-action="income">＋<span>Wang masuk</span></button>
+  <button data-action="expense">−<span>Wang keluar</span></button>
+  <button data-page="debts">↗<span>Hutang</span></button>
+  <button data-page="ccg">▦<span>CCG</span></button>
+ </div>
+
+ <h2>Baki akaun</h2>
+ <div id="accountPreview"></div>
+ <p class="note">Rekod ini disimpan dalam telefon. Ia bukan sambungan terus daripada akaun bank.</p>
 </section>
-<section id="accounts" class="page"><div class="eyebrow">WANG DISIMPAN</div><h1>Akaun</h1><div id="accountsList" class="list"></div><button class="primary" id="addAccount">＋ Tambah akaun</button></section>
-<section id="transactions" class="page"><div class="eyebrow">REKOD WANG</div><h1>Transaksi</h1><div class="toolbar"><button class="primary" data-action="income">＋ Wang masuk</button><button class="secondary" data-action="expense">− Wang keluar</button></div><div id="transactionList" class="list"></div></section>
-<section id="debts" class="page"><div class="eyebrow">HUTANG & KOMITMEN</div><h1>Hutang</h1><div class="stats"><article><small>Jumlah baki hutang</small><b id="debtTotal">RM3,357.68</b></article><article><small>Rekod hutang</small><b id="debtCount">10</b></article></div><div id="debtsList" class="list"></div></section>
-<section id="ccg" class="page"><div class="eyebrow">JUALAN & AGIHAN</div><h1>CCG Naruto</h1><div class="balance-card"><div class="muted">Kutipan belum diterima</div><div class="big" id="ccgPending2">RM2,015.00</div><div class="balance-foot"><span>Jumlah hasil jualan</span><b>RM2,285.00</b></div></div><div class="section-head"><h2>Senarai pembeli</h2><button class="link" id="ccgAdd">＋ Pembeli</button></div><div id="ccgList" class="list"></div><div class="section-head"><h2>Sasaran agihan</h2></div><div id="allocationList" class="list"></div><p class="note warning">Perbezaan agihan RM1.50 belum diselaraskan. Penggantian RM29.00 daripada tabung Simpan juga perlu dipantau.</p></section>
-<section id="backup" class="page"><div class="eyebrow">AKAUN & DATA</div><h1>Backup & tetapan</h1><div class="panel"><h3>Google & Cloud</h3><p id="authText">Google Sign-In belum disambungkan. Lengkapkan tetapan Supabase untuk mengaktifkannya.</p><button class="primary" id="googleLogin">Sambung Google</button><button class="secondary hidden" id="googleLogout">Log keluar</button></div><div class="panel"><h3>Backup manual</h3><p>Eksport salinan JSON untuk simpanan tambahan. Import boleh menggantikan data semasa.</p><div class="toolbar"><button class="primary" id="exportBtn">Eksport backup</button><label class="secondary filebtn">Import backup<input type="file" id="importFile" accept="application/json"></label></div></div><div class="panel"><h3>Data asas</h3><p>Tarikh snapshot: 24 Disember 2026. Semua perubahan selepas ini akan direkod sebagai transaksi baharu.</p><button class="danger" id="resetBtn">Pulihkan data asal</button></div><p class="note">Jangan kongsi fail backup kerana ia mengandungi maklumat kewangan peribadi.</p></section>
+
+<section class="page" id="accounts">
+ <small>WANG DISIMPAN</small>
+ <h1>Akaun</h1>
+ <div id="accountsList"></div>
+ <button class="primary" id="addAccount">＋ Tambah akaun</button>
+</section>
+
+<section class="page" id="transactions">
+ <small>REKOD WANG</small>
+ <h1>Transaksi</h1>
+ <div class="toolbar">
+  <button class="primary" data-action="income">＋ Wang masuk</button>
+  <button class="secondary" data-action="expense">− Wang keluar</button>
+ </div>
+ <div id="transactionList"></div>
+</section>
+
+<section class="page" id="debts">
+ <small>HUTANG & KOMITMEN</small>
+ <h1>Hutang</h1>
+ <div class="card">
+  <small>Jumlah baki hutang</small>
+  <div class="big" id="debtTotal">RM0.00</div>
+ </div>
+ <button class="primary" id="addDebt">＋ Tambah hutang</button>
+ <div id="debtsList"></div>
+</section>
+
+<section class="page" id="ccg">
+ <small>JUALAN & KUTIPAN</small>
+ <h1>CCG</h1>
+ <div class="card">
+  <small>Kutipan belum diterima</small>
+  <div class="big" id="ccgPending2">RM0.00</div>
+ </div>
+ <button class="primary" id="ccgAdd">＋ Tambah pembeli</button>
+ <div id="ccgList"></div>
+ <h2>Agihan</h2>
+ <button class="secondary" id="addAllocation">＋ Tambah sasaran</button>
+ <div id="allocationList"></div>
+</section>
+
+<section class="page" id="backup">
+ <small>AKAUN & DATA</small>
+ <h1>Backup & Tetapan</h1>
+
+ <div class="panel">
+  <h3>Backup manual</h3>
+  <p class="note">Eksport fail untuk menyimpan salinan data kewangan.</p>
+  <div class="toolbar">
+   <button class="primary" id="exportBtn">Eksport backup</button>
+   <label class="filebtn">Import backup
+    <input type="file" id="importFile" accept=".json,application/json">
+   </label>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Data aplikasi</h3>
+  <p class="note">Pulihkan data akan memadam semua rekod semasa dalam telefon.</p>
+  <button class="danger" id="resetBtn">Padam semua rekod</button>
+ </div>
+ <p class="note">Jangan kongsi fail backup kerana ia mengandungi maklumat kewangan peribadi.</p>
+</section>
+
 </main>
-<nav class="bottom"><button class="selected" data-page="dashboard">⌂<span>Utama</span></button><button data-page="accounts">▤<span>Akaun</span></button><button data-page="transactions">⇄<span>Transaksi</span></button><button data-page="debts">▣<span>Hutang</span></button><button data-page="backup">☷<span>Lain-lain</span></button></nav>
-<dialog id="modal"><form method="dialog" id="entryForm"><div class="modal-head"><h2 id="modalTitle">Tambah rekod</h2><button class="x" value="cancel" aria-label="Tutup">×</button></div><div id="formFields"></div><div class="modal-actions"><button class="secondary" value="cancel">Batal</button><button class="primary" id="saveEntry" value="default">Simpan</button></div></form></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
-</body></html>
+
+<nav>
+ <button class="selected" data-page="dashboard">⌂<span>Utama</span></button>
+ <button data-page="accounts">▤<span>Akaun</span></button>
+ <button data-page="transactions">⇄<span>Transaksi</span></button>
+ <button data-page="debts">▣<span>Hutang</span></button>
+ <button data-page="backup">☷<span>Lain-lain</span></button>
+</nav>
+
+<dialog id="modal">
+ <form id="entryForm">
+  <div class="modalhead">
+   <h2 id="modalTitle">Tambah rekod</h2>
+   <button type="button" class="link" id="closeModal">✕</button>
+  </div>
+  <div id="formFields"></div>
+  <div class="modal-actions">
+   <button type="button" class="secondary" id="cancelModal">Batal</button>
+   <button type="submit" class="primary">Simpan</button>
+  </div>
+ </form>
+</dialog>
+
+<script>
+'use strict';
+
+const KEY = 'hfinance_single_v1';
+
+const freshData = () => ({
+ accounts:[],
+ debts:[],
+ ccg:[],
+ allocations:[],
+ transactions:[]
+});
+
+function loadData(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(d && Array.isArray(d.accounts)) return {
+   ...freshData(),...d
+  };
+ }catch(e){}
+ return freshData();
+}
+
+let data=loadData();
+let saveTimer=null;
+
+const $=id=>document.getElementById(id);
+
+function money(n){
+ return 'RM'+Number(n||0).toLocaleString('en-MY',{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
+
+function uid(){
+ return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+}
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ $('saveStatus').textContent='Disimpan dalam telefon';
+ render();
+}
+
+function sum(arr,key){
+ return arr.reduce((s,x)=>s+Number(x[key]||0),0);
+}
+
+function empty(msg='Tiada rekod.'){
+ return '<div class="empty">'+esc(msg)+'</div>';
+}
+
+function page(id){
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.toggle('active',p.id===id);
+ });
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.toggle('selected',b.dataset.page===id);
+ });
+}
+
+function field(label,name,type='text',value='',extra=''){
+ return `<label class="field">${label}
+ <input name="${name}" type="${type}" value="${esc(value)}" ${extra} required>
+ </label>`;
+}
+
+function selectField(label,name,options){
+ return `<label class="field">${label}
+ <select name="${name}" required>
+ ${options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}
+ </select></label>`;
+}
+
+function openModal(title,html,callback){
+ $('modalTitle').textContent=title;
+ $('formFields').innerHTML=html;
+ $('modal').showModal();
+
+ $('entryForm').onsubmit=e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  if(callback(fd)!==false){
+   $('modal').close();
+   e.target.reset();
+  }
+ };
+}
+
+function closeModal(){
+ $('modal').close();
+}
+
+function render(){
+ const total=sum(data.accounts,'balance');
+ const debt=sum(data.debts,'balance');
+ const pending=data.ccg
+  .filter(c=>c.status!=='Dibayar'&&c.status!=='Free')
+  .reduce((s,c)=>s+Number(c.amount||0),0);
+
+ $('totalMoney').textContent=money(total);
+ $('totalDebt').textContent=money(debt);
+ $('debtTotal').textContent=money(debt);
+ $('ccgPending').textContent=money(pending);
+ $('ccgPending2').textContent=money(pending);
+ $('netBalance').textContent=(total-debt<0?'−':'')+money(Math.abs(total-debt));
+
+ const accountHTML=data.accounts.map(a=>`
+  <div class="item">
+   <div><b>${esc(a.name)}</b><small>${esc(a.group)}</small></div>
+   <div class="amount">${money(a.balance)}</div>
+  </div>`).join('');
+
+ $('accountsList').innerHTML=accountHTML||empty();
+ $('accountPreview').innerHTML=data.accounts.slice(0,4).map(a=>`
+  <div class="item">
+   <div><b>${esc(a.name)}</b><small>${esc(a.group)}</small></div>
+   <div class="amount">${money(a.balance)}</div>
+  </div>`).join('')||empty();
+
+ $('debtsList').innerHTML=data.debts.map(d=>`
+  <div class="item">
+   <div><b>${esc(d.name)}</b><small>${esc(d.kind)}</small></div>
+   <div class="amount">${money(d.balance)}
+   <br><button class="link" data-pay="${esc(d.id)}">Bayar</button></div>
+  </div>`).join('')||empty();
+
+ $('ccgList').innerHTML=data.ccg.map(c=>`
+  <div class="item">
+   <div><b>${esc(c.name)} · ${c.boxes} box</b><small>${esc(c.status)}</small></div>
+   <div class="amount">${money(c.amount)}
+   ${c.status!=='Dibayar'&&c.status!=='Free'
+    ?`<br><button class="link" data-collect="${esc(c.id)}">Terima</button>`:''}
+   </div>
+  </div>`).join('')||empty();
+
+ $('allocationList').innerHTML=data.allocations.map(a=>`
+  <div class="item">
+   <div><b>${esc(a.name)}</b><small>Sasaran ${money(a.target)}</small></div>
+   <div class="amount">${money(a.current)}</div>
+  </div>`).join('')||empty();
+
+ $('transactionList').innerHTML=data.transactions.slice().reverse().map(t=>`
+  <div class="item">
+   <div><b>${esc(t.note)}</b><small>${esc(t.date)} · ${esc(t.accountName)}</small></div>
+   <div class="amount">${t.type==='income'?'+':'−'}${money(t.amount)}</div>
+  </div>`).join('')||empty('Belum ada transaksi.');
+}
+
+function openTransaction(type){
+ if(!data.accounts.length){
+  alert('Tambah akaun dahulu sebelum merekod transaksi.');
+  page('accounts');
+  return;
+ }
+
+ openModal(type==='income'?'Wang masuk':'Wang keluar',
+  field('Jumlah (RM)','amount','number','','min="0.01" step="0.01"')+
+  field('Catatan','note')+
+  selectField('Akaun','account',data.accounts.map(a=>({
+   value:a.id,label:a.name
+  }))),
+  fd=>{
+   const amount=Number(fd.get('amount'));
+   const a=data.accounts.find(x=>x.id===fd.get('account'));
+   if(!a||!Number.isFinite(amount)||amount<=0) return false;
+
+   if(type==='expense'&&amount>a.balance){
+    alert('Baki akaun tidak mencukupi.');
+    return false;
+   }
+
+   a.balance+=type==='income'?amount:-amount;
+   data.transactions.push({
+    id:uid(),type,amount,
+    note:fd.get('note'),
+    accountName:a.name,
+    date:new Date().toISOString().slice(0,10)
+   });
+   save();
+  }
+ );
+}
+
+function payDebt(id){
+ const d=data.debts.find(x=>x.id===id);
+ if(!d)return;
+
+ if(!data.accounts.length){
+  alert('Tambah akaun dahulu.');
+  page('accounts');
+  return;
+ }
+
+ openModal('Bayar hutang · '+d.name,
+  field('Jumlah bayaran (RM)','amount','number','','min="0.01" step="0.01"')+
+  selectField('Bayar daripada','account',data.accounts.map(a=>({
+   value:a.id,label:a.name
+  }))),
+  fd=>{
+   const n=Number(fd.get('amount'));
+   const a=data.accounts.find(x=>x.id===fd.get('account'));
+   if(!a||!Number.isFinite(n)||n<=0||n>d.balance||n>a.balance){
+    alert('Semak jumlah bayaran, baki hutang dan baki akaun.');
+    return false;
+   }
+   d.balance-=n;
+   a.balance-=n;
+   data.transactions.push({
+    id:uid(),type:'expense',amount:n,
+    note:'Bayaran hutang: '+d.name,
+    accountName:a.name,
+    date:new Date().toISOString().slice(0,10)
+   });
+   save();
+  }
+ );
+}
+
+function collectCCG(id){
+ const c=data.ccg.find(x=>x.id===id);
+ if(!c)return;
+ if(confirm('Tandakan kutipan '+c.name+' sebanyak '+money(c.amount)+' sebagai diterima?')){
+  c.status='Dibayar';
+  save();
+ }
+}
+
+$('addAccount').onclick=()=>openModal('Tambah akaun',
+ field('Nama akaun','name')+
+ field('Kategori','group')+
+ field('Baki awal (RM)','balance','number','0','min="0" step="0.01"'),
+ fd=>{
+  const balance=Number(fd.get('balance'));
+  if(!Number.isFinite(balance)||balance<0)return false;
+  data.accounts.push({
+   id:uid(),name:fd.get('name'),
+   group:fd.get('group'),balance
+  });
+  save();
+ });
+
+$('addDebt').onclick=()=>openModal('Tambah hutang',
+ field('Nama hutang / individu','name')+
+ field('Jenis hutang','kind')+
+ field('Baki hutang (RM)','balance','number','','min="0" step="0.01"'),
+ fd=>{
+  const balance=Number(fd.get('balance'));
+  if(!Number.isFinite(balance)||balance<0)return false;
+  data.debts.push({
+   id:uid(),name:fd.get('name'),
+   kind:fd.get('kind'),balance
+  });
+  save();
+ });
+
+$('ccgAdd').onclick=()=>openModal('Tambah pembeli CCG',
+ field('Nama pembeli','name')+
+ field('Bilangan box','boxes','number','1','min="1" step="1"')+
+ field('Jumlah (RM)','amount','number','0','min="0" step="0.01"')+
+ selectField('Status','status',[
+  'Belum bayar','Dibayar','Beg kuning','Free'
+ ].map(x=>({value:x,label:x}))),
+ fd=>{
+  const boxes=Number(fd.get('boxes'));
+  const amount=Number(fd.get('amount'));
+  if(!Number.isInteger(boxes)||boxes<1||!Number.isFinite(amount)||amount<0)return false;
+  data.ccg.push({
+   id:uid(),name:fd.get('name'),
+   boxes,amount,status:fd.get('status')
+  });
+  save();
+ });
+
+$('addAllocation').onclick=()=>openModal('Tambah sasaran agihan',
+ field('Nama sasaran','name')+
+ field('Jumlah sasaran (RM)','target','number','0','min="0" step="0.01"')+
+ field('Jumlah terkumpul (RM)','current','number','0','min="0" step="0.01"'),
+ fd=>{
+  const target=Number(fd.get('target'));
+  const current=Number(fd.get('current'));
+  if(!Number.isFinite(target)||!Number.isFinite(current)||target<0||current<0)return false;
+  data.allocations.push({
+   id:uid(),name:fd.get('name'),target,current
+  });
+  save();
+ });
+
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-page]');
+ if(p){page(p.dataset.page);return;}
+
+ const a=e.target.closest('[data-action]');
+ if(a){openTransaction(a.dataset.action);return;}
+
+ const pay=e.target.closest('[data-pay]');
+ if(pay){payDebt(pay.dataset.pay);return;}
+
+ const collect=e.target.closest('[data-collect]');
+ if(collect){collectCCG(collect.dataset.collect);return;}
+});
+
+$('closeModal').onclick=closeModal;
+$('cancelModal').onclick=closeModal;
+
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{
+  type:'application/json'
+ });
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='H-Finance-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.debts)||
+   !Array.isArray(d.ccg)||!Array.isArray(d.transactions)||
+   !Array.isArray(d.allocations))throw Error('Format tidak sah');
+
+  if(confirm('Import akan menggantikan semua data semasa. Teruskan?')){
+   data=d;
+   save();
+   alert('Backup berjaya diimport.');
+  }
+ }catch(err){
+  alert('Fail backup tidak sah atau rosak.');
+ }
+ e.target.value='';
+};
+
+$('resetBtn').onclick=()=>{
+ if(confirm('AMARAN: Padam semua akaun, hutang, CCG dan transaksi dalam telefon?')){
+  data=freshData();
+  save();
+  alert('Semua rekod telah dikosongkan.');
+ }
+};
+
+render();
+</script>
+
+</body>
+</html>
