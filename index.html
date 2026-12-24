@@ -6,18 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>H Finance</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101827;color:#f3f5fa;
- font-family:Arial,sans-serif;padding-bottom:85px
-}
-header{
- padding:18px;background:#172338;display:flex;
- justify-content:space-between;align-items:center;
- position:sticky;top:0;z-index:5
-}
+body{margin:0;background:#101827;color:#f3f5fa;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:18px;background:#172338;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
 .brand{font-size:21px;font-weight:bold;letter-spacing:2px}
 .brand span{color:#80dfc1}
 small,.muted{color:#9ba9bd}
@@ -26,25 +18,15 @@ main{padding:16px;max-width:650px;margin:auto}
 .page.active{display:block}
 h1{font-size:26px;margin:12px 0 20px}
 h2{font-size:17px;margin:20px 0 12px}
-.card,.panel{
- background:#1b2a40;border:1px solid #2b3c54;
- border-radius:15px;padding:17px;margin-bottom:13px
-}
+.card,.panel{background:#1b2a40;border:1px solid #2b3c54;border-radius:15px;padding:17px;margin-bottom:13px}
 .big{font-size:30px;font-weight:bold;margin:12px 0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stats .card b{display:block;font-size:18px;margin-top:8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.item{
- background:#1b2a40;padding:14px;border-radius:12px;
- margin-bottom:9px;display:flex;justify-content:space-between;
- align-items:center;gap:10px
-}
+.item{background:#1b2a40;padding:14px;border-radius:12px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .item small{display:block;margin-top:5px}
 .amount{text-align:right;font-weight:bold}
-button,.filebtn{
- border:0;border-radius:10px;padding:12px 14px;
- font-weight:bold;font-size:14px;cursor:pointer
-}
+button,.filebtn{border:0;border-radius:10px;padding:12px 14px;font-weight:bold;font-size:14px;cursor:pointer}
 button:active{opacity:.7}
 .primary{background:#80dfc1;color:#10251f}
 .secondary{background:#30435d;color:white}
@@ -53,28 +35,15 @@ button:active{opacity:.7}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .quick button{background:#263b55;color:white;padding:17px}
 .quick span{display:block;margin-top:5px}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- background:#172338;border-top:1px solid #30435d;
- display:flex;justify-content:space-around;padding:9px 2px;
- z-index:10
-}
+nav{position:fixed;bottom:0;left:0;right:0;background:#172338;border-top:1px solid #30435d;display:flex;justify-content:space-around;padding:9px 2px;z-index:10}
 nav button{background:transparent;color:#9ba9bd;padding:8px 5px;flex:1}
 nav button.selected{color:#80dfc1}
 nav span{display:block;font-size:11px;margin-top:5px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .toolbar button{flex:1}
 .field{display:block;margin:14px 0;color:#c8d2e1;font-size:14px}
-input,select{
- display:block;width:100%;margin-top:7px;padding:13px;
- border-radius:9px;border:1px solid #40516b;
- background:#101827;color:white;font-size:16px
-}
-dialog{
- width:calc(100% - 30px);max-width:450px;
- background:#1b2a40;color:white;border:1px solid #40516b;
- border-radius:16px;padding:20px
-}
+input,select{display:block;width:100%;margin-top:7px;padding:13px;border-radius:9px;border:1px solid #40516b;background:#101827;color:white;font-size:16px}
+dialog{width:calc(100% - 30px);max-width:450px;background:#1b2a40;color:white;border:1px solid #40516b;border-radius:16px;padding:20px}
 dialog::backdrop{background:#000b}
 .modalhead{display:flex;justify-content:space-between;align-items:center}
 .modal-actions{display:flex;gap:9px;margin-top:20px}
@@ -85,7 +54,6 @@ dialog::backdrop{background:#000b}
 .filebtn input{display:none}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -108,7 +76,6 @@ dialog::backdrop{background:#000b}
    <b id="totalDebt">RM0.00</b>
   </div>
  </div>
-
  <div class="stats">
   <div class="card">
    <small>Kutipan CCG belum diterima</small>
@@ -119,7 +86,6 @@ dialog::backdrop{background:#000b}
    <b id="netBalance">RM0.00</b>
   </div>
  </div>
-
  <h2>Akses pantas</h2>
  <div class="quick">
   <button data-action="income">＋<span>Wang masuk</span></button>
@@ -127,7 +93,6 @@ dialog::backdrop{background:#000b}
   <button data-page="debts">↗<span>Hutang</span></button>
   <button data-page="ccg">▦<span>CCG</span></button>
  </div>
-
  <h2>Baki akaun</h2>
  <div id="accountPreview"></div>
  <p class="note">Rekod ini disimpan dalam telefon. Ia bukan sambungan terus daripada akaun bank.</p>
@@ -178,7 +143,6 @@ dialog::backdrop{background:#000b}
 <section class="page" id="backup">
  <small>AKAUN & DATA</small>
  <h1>Backup & Tetapan</h1>
-
  <div class="panel">
   <h3>Backup manual</h3>
   <p class="note">Eksport fail untuk menyimpan salinan data kewangan.</p>
@@ -189,7 +153,6 @@ dialog::backdrop{background:#000b}
    </label>
   </div>
  </div>
-
  <div class="panel">
   <h3>Data aplikasi</h3>
   <p class="note">Pulihkan data akan memadam semua rekod semasa dalam telefon.</p>
@@ -225,35 +188,45 @@ dialog::backdrop{background:#000b}
 <script>
 'use strict';
 
-const KEY = 'hfinance_single_v1';
+const KEY='hfinance_single_v1';
 
-const freshData = () => ({
- accounts:[],
- debts:[],
- ccg:[],
- allocations:[],
- transactions:[]
+const freshData=()=>({
+ accounts:[],debts:[],ccg:[],allocations:[],transactions:[]
 });
 
 function loadData(){
  try{
   const d=JSON.parse(localStorage.getItem(KEY));
-  if(d && Array.isArray(d.accounts)) return {
-   ...freshData(),...d
-  };
+  if(d&&Array.isArray(d.accounts))return {...freshData(),...d};
  }catch(e){}
  return freshData();
 }
 
 let data=loadData();
-let saveTimer=null;
-
 const $=id=>document.getElementById(id);
+
+const incomeCategories=[
+ 'Jualan KEDAI H',
+ 'Kutipan CCG',
+ 'Bayaran hutang diterima',
+ 'Pendapatan lain'
+];
+
+const expenseCategories=[
+ 'Belanja peribadi',
+ 'Modal KEDAI H',
+ 'Modal CCG',
+ 'Bayaran hutang',
+ 'Komitmen bulanan',
+ 'Makanan & minuman',
+ 'Pengangkutan',
+ 'Kecemasan',
+ 'Lain-lain'
+];
 
 function money(n){
  return 'RM'+Number(n||0).toLocaleString('en-MY',{
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
+  minimumFractionDigits:2,maximumFractionDigits:2
  });
 }
 
@@ -263,8 +236,7 @@ function uid(){
 
 function esc(s){
  return String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;',
-  '"':'&quot;',"'":'&#39;'
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
 }
 
@@ -374,7 +346,10 @@ function render(){
 
  $('transactionList').innerHTML=data.transactions.slice().reverse().map(t=>`
   <div class="item">
-   <div><b>${esc(t.note)}</b><small>${esc(t.date)} · ${esc(t.accountName)}</small></div>
+   <div>
+    <b>${esc(t.note||'Transaksi')}</b>
+    <small>${esc(t.category||'Tiada kategori')} · ${esc(t.date)} · ${esc(t.accountName)}</small>
+   </div>
    <div class="amount">${t.type==='income'?'+':'−'}${money(t.amount)}</div>
   </div>`).join('')||empty('Belum ada transaksi.');
 }
@@ -386,8 +361,11 @@ function openTransaction(type){
   return;
  }
 
+ const categories=type==='income'?incomeCategories:expenseCategories;
+
  openModal(type==='income'?'Wang masuk':'Wang keluar',
   field('Jumlah (RM)','amount','number','','min="0.01" step="0.01"')+
+  selectField('Kategori','category',categories.map(x=>({value:x,label:x})))+
   field('Catatan','note')+
   selectField('Akaun','account',data.accounts.map(a=>({
    value:a.id,label:a.name
@@ -395,7 +373,7 @@ function openTransaction(type){
   fd=>{
    const amount=Number(fd.get('amount'));
    const a=data.accounts.find(x=>x.id===fd.get('account'));
-   if(!a||!Number.isFinite(amount)||amount<=0) return false;
+   if(!a||!Number.isFinite(amount)||amount<=0)return false;
 
    if(type==='expense'&&amount>a.balance){
     alert('Baki akaun tidak mencukupi.');
@@ -403,8 +381,12 @@ function openTransaction(type){
    }
 
    a.balance+=type==='income'?amount:-amount;
+
    data.transactions.push({
-    id:uid(),type,amount,
+    id:uid(),
+    type,
+    amount,
+    category:fd.get('category'),
     note:fd.get('note'),
     accountName:a.name,
     date:new Date().toISOString().slice(0,10)
@@ -439,7 +421,10 @@ function payDebt(id){
    d.balance-=n;
    a.balance-=n;
    data.transactions.push({
-    id:uid(),type:'expense',amount:n,
+    id:uid(),
+    type:'expense',
+    amount:n,
+    category:'Bayaran hutang',
     note:'Bayaran hutang: '+d.name,
     accountName:a.name,
     date:new Date().toISOString().slice(0,10)
@@ -466,8 +451,7 @@ $('addAccount').onclick=()=>openModal('Tambah akaun',
   const balance=Number(fd.get('balance'));
   if(!Number.isFinite(balance)||balance<0)return false;
   data.accounts.push({
-   id:uid(),name:fd.get('name'),
-   group:fd.get('group'),balance
+   id:uid(),name:fd.get('name'),group:fd.get('group'),balance
   });
   save();
  });
@@ -480,8 +464,7 @@ $('addDebt').onclick=()=>openModal('Tambah hutang',
   const balance=Number(fd.get('balance'));
   if(!Number.isFinite(balance)||balance<0)return false;
   data.debts.push({
-   id:uid(),name:fd.get('name'),
-   kind:fd.get('kind'),balance
+   id:uid(),name:fd.get('name'),kind:fd.get('kind'),balance
   });
   save();
  });
@@ -498,8 +481,7 @@ $('ccgAdd').onclick=()=>openModal('Tambah pembeli CCG',
   const amount=Number(fd.get('amount'));
   if(!Number.isInteger(boxes)||boxes<1||!Number.isFinite(amount)||amount<0)return false;
   data.ccg.push({
-   id:uid(),name:fd.get('name'),
-   boxes,amount,status:fd.get('status')
+   id:uid(),name:fd.get('name'),boxes,amount,status:fd.get('status')
   });
   save();
  });
@@ -536,9 +518,7 @@ $('closeModal').onclick=closeModal;
 $('cancelModal').onclick=closeModal;
 
 $('exportBtn').onclick=()=>{
- const blob=new Blob([JSON.stringify(data,null,2)],{
-  type:'application/json'
- });
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');
  a.href=url;
@@ -577,6 +557,5 @@ $('resetBtn').onclick=()=>{
 
 render();
 </script>
-
 </body>
 </html>
